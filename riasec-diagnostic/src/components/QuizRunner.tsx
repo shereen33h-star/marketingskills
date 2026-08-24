@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LIKERT_OPTIONS } from "@/lib/riasec";
+import { LIKERT_OPTIONS, RIASEC_META, RIASEC_ORDER, RiasecKey } from "@/lib/riasec";
 
 interface QuestionDef {
   id: string;
-  category: string | null;
+  category: RiasecKey | null;
   type: "likert" | "attention";
   text: string;
 }
@@ -27,10 +27,27 @@ export default function QuizRunner({ questions }: Props) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const progress = useMemo(
+  const overallProgress = useMemo(
     () => Math.round((Object.keys(answers).length / questions.length) * 100),
     [answers, questions.length]
   );
+
+  const categoryProgress = useMemo(() => {
+    const totals: Record<RiasecKey, { done: number; total: number }> = {
+      R: { done: 0, total: 0 },
+      I: { done: 0, total: 0 },
+      A: { done: 0, total: 0 },
+      S: { done: 0, total: 0 },
+      E: { done: 0, total: 0 },
+      C: { done: 0, total: 0 },
+    };
+    questions.forEach((q, i) => {
+      if (!q.category) return;
+      totals[q.category].total += 1;
+      if (answers[q.id] !== undefined) totals[q.category].done += 1;
+    });
+    return totals;
+  }, [questions, answers]);
 
   function startQuiz() {
     if (!fullName.trim() || !className.trim()) {
@@ -88,41 +105,41 @@ export default function QuizRunner({ questions }: Props) {
 
   if (step === "intro") {
     return (
-      <div className="max-w-md w-full mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-        <h2 className="text-xl font-bold text-slate-900">קצת פרטים לפני שמתחילים</h2>
-        <p className="text-sm text-slate-500">
+      <div className="max-w-md w-full mx-auto card p-8 space-y-4 text-right">
+        <h2 className="font-display text-xl font-bold text-ink">קצת פרטים לפני שמתחילים</h2>
+        <p className="text-sm text-ink-dim">
           אנחנו שומרים רק שם וכיתה - כדי שהמורה שלך יוכל/תוכל לראות את התוצאה.
         </p>
-        <div className="space-y-3 text-right">
+        <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="fullName">
+            <label className="block text-xs text-ink-dim mb-1.5" htmlFor="fullName">
               שם מלא
             </label>
             <input
               id="fullName"
-              className="focus-ring w-full rounded-lg border border-slate-300 px-3 py-2"
+              className="focus-ring w-full rounded-lg border border-border-light bg-bg text-ink px-3.5 py-3 text-sm"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="לדוגמה: נועה כהן"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="className">
+            <label className="block text-xs text-ink-dim mb-1.5" htmlFor="className">
               כיתה
             </label>
             <input
               id="className"
-              className="focus-ring w-full rounded-lg border border-slate-300 px-3 py-2"
+              className="focus-ring w-full rounded-lg border border-border-light bg-bg text-ink px-3.5 py-3 text-sm"
               value={className}
               onChange={(e) => setClassName(e.target.value)}
               placeholder="לדוגמה: י'3"
             />
           </div>
         </div>
-        {formError && <p className="text-red-600 text-sm">{formError}</p>}
+        {formError && <p className="text-riasec-R text-sm">{formError}</p>}
         <button
           onClick={startQuiz}
-          className="focus-ring w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl px-6 py-3 transition-colors"
+          className="focus-ring w-full bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3.5 transition-transform"
         >
           המשך/י לשאלון
         </button>
@@ -138,36 +155,43 @@ export default function QuizRunner({ questions }: Props) {
   return (
     <div className="max-w-xl w-full mx-auto space-y-6">
       <div>
-        <div className="flex justify-between text-sm text-slate-500 mb-1">
+        <div className="flex justify-between text-xs text-ink-dim mb-2">
           <span>
             שאלה {current + 1} מתוך {questions.length}
           </span>
-          <span>{progress}% הושלם</span>
+          <span>{overallProgress}% הושלם</span>
         </div>
-        <div className="w-full bg-slate-200 rounded-full h-2" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div
-            className="bg-brand-600 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
+        <div className="flex gap-1" role="progressbar" aria-valuenow={overallProgress} aria-valuemin={0} aria-valuemax={100}>
+          {RIASEC_ORDER.map((key) => {
+            const { done, total } = categoryProgress[key];
+            const pct = total ? Math.round((100 * done) / total) : 0;
+            return (
+              <div key={key} className="flex-1 h-1.5 rounded bg-border overflow-hidden">
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{ width: `${pct}%`, backgroundColor: RIASEC_META[key].color }}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 min-h-[200px] flex flex-col justify-between">
-        <p className="text-lg font-medium text-slate-900 mb-6">
-          עד כמה היית נהנה/ת מ...
-          <br />
-          <span className="text-xl font-bold">{question.text}</span>
-        </p>
+      <div className="card p-7 min-h-[220px] flex flex-col justify-between text-right">
+        <div>
+          <p className="text-xs text-ink-dim mb-2">עד כמה היית נהנה/ת מ...</p>
+          <p className="font-display text-2xl font-bold leading-snug mb-7">{question.text}</p>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="flex flex-col gap-2.5">
           {LIKERT_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               onClick={() => selectAnswer(opt.value)}
-              className={`focus-ring rounded-xl border-2 px-4 py-3 text-right transition-colors ${
+              className={`focus-ring rounded-xl border px-4 py-3.5 text-right transition-colors ${
                 selectedValue === opt.value
-                  ? "border-brand-600 bg-brand-50 text-brand-700 font-semibold"
-                  : "border-slate-200 hover:border-brand-300 hover:bg-slate-50"
+                  ? "border-gold bg-gold/10 text-ink font-bold"
+                  : "border-border-light bg-bg hover:border-gold-dim hover:bg-[#152238]"
               }`}
             >
               {opt.label}
@@ -180,33 +204,33 @@ export default function QuizRunner({ questions }: Props) {
         <button
           onClick={goBack}
           disabled={current === 0}
-          className="focus-ring px-4 py-2 text-slate-500 disabled:opacity-30 hover:text-slate-800"
+          className="focus-ring px-4 py-2 text-ink-dim disabled:opacity-30 hover:text-ink border border-border-light rounded-lg bg-transparent"
         >
-          → שאלה קודמת
+          → הקודם
         </button>
 
         {current === questions.length - 1 && allAnswered && (
           <button
             onClick={submitQuiz}
             disabled={step === "submitting"}
-            className="focus-ring bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl px-6 py-3 disabled:opacity-60"
+            className="focus-ring bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 disabled:opacity-60 transition-transform"
           >
-            {step === "submitting" ? "שולח..." : "סיימתי - הצג/י את התוצאה שלי ✓"}
+            {step === "submitting" ? "שולח..." : "סיום וקבלת תוצאה ⟵"}
           </button>
         )}
 
         {current < questions.length - 1 && selectedValue !== undefined && (
           <button
             onClick={() => setCurrent((c) => c + 1)}
-            className="focus-ring px-4 py-2 text-brand-600 hover:text-brand-800 font-medium"
+            className="focus-ring px-4 py-2 text-gold hover:text-gold-dim font-medium"
           >
-            שאלה הבאה ←
+            הבא ⟵
           </button>
         )}
       </div>
 
       {submitError && (
-        <p className="text-red-600 text-sm text-center bg-red-50 border border-red-200 rounded-lg p-3">
+        <p className="text-riasec-R text-sm text-center bg-riasec-R/10 border border-riasec-R/30 rounded-lg p-3">
           {submitError}
         </p>
       )}

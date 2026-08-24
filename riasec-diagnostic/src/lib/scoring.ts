@@ -31,9 +31,11 @@ const QUESTIONS: QuestionDef[] = (questionsData as { questions: QuestionDef[] })
 const QUESTION_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
 
 const LIKERT_QUESTIONS = QUESTIONS.filter((q) => q.type === "likert");
-export const QUESTIONS_PER_CATEGORY = 10;
-export const MIN_RAW_SCORE = QUESTIONS_PER_CATEGORY * 1; // 10
-export const MAX_RAW_SCORE = QUESTIONS_PER_CATEGORY * 4; // 40
+
+// נגזר ממספר השאלות בפועל לכל קטגוריה (ולא קבוע קשיח), כדי שעריכת בנק השאלות לא תשבור את הניקוד
+export const QUESTIONS_PER_CATEGORY = LIKERT_QUESTIONS.filter((q) => q.category === "R").length;
+export const MIN_RAW_SCORE = QUESTIONS_PER_CATEGORY * 1;
+export const MAX_RAW_SCORE = QUESTIONS_PER_CATEGORY * 4;
 
 /**
  * מחשב את ציוני ה-RIASEC, קוד הולנד ודגל בקרת-תשומת-לב מתוך רשימת תשובות גולמיות.

@@ -14,7 +14,7 @@ export default function TeacherLogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="focus-ring text-sm text-slate-500 hover:text-red-600 underline"
+      className="focus-ring text-sm text-ink-dim hover:text-riasec-R underline"
     >
       התנתקות
     </button>

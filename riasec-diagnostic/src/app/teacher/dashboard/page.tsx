@@ -31,11 +31,12 @@ export default async function TeacherDashboardPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">פאנל מורה</h1>
-            <p className="text-slate-500 text-sm">{rows.length} תלמידים מילאו את השאלון</p>
+            <div className="eyebrow mb-1">פאנל מורה</div>
+            <h1 className="font-display text-2xl font-bold text-ink">רשימת תלמידים</h1>
+            <p className="text-ink-dim text-sm">{rows.length} תלמידים מילאו את השאלון</p>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/teacher/questions" className="text-sm text-brand-600 hover:underline">
+            <Link href="/teacher/questions" className="text-sm text-gold hover:text-gold-dim">
               בנק השאלות
             </Link>
             <TeacherLogoutButton />

@@ -38,29 +38,27 @@ export default function TeacherLoginPage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="max-w-sm w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4"
-      >
-        <h1 className="text-xl font-bold text-slate-900 text-center">כניסת מורים</h1>
+      <form onSubmit={handleSubmit} className="max-w-sm w-full card p-8 space-y-4 text-right">
+        <div className="eyebrow text-center mb-1">פאנל מורה</div>
+        <h1 className="font-display text-xl font-bold text-ink text-center mb-2">כניסת מורים</h1>
         <div>
-          <label htmlFor="code" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="code" className="block text-xs text-ink-dim mb-1.5">
             קוד גישה
           </label>
           <input
             id="code"
             type="password"
-            className="focus-ring w-full rounded-lg border border-slate-300 px-3 py-2"
+            className="focus-ring w-full rounded-lg border border-border-light bg-bg text-ink px-3.5 py-3 text-sm"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             autoFocus
           />
         </div>
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-riasec-R text-sm">{error}</p>}
         <button
           type="submit"
           disabled={loading}
-          className="focus-ring w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl px-6 py-3 disabled:opacity-60"
+          className="focus-ring w-full bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3.5 disabled:opacity-60 transition-transform"
         >
           {loading ? "מתחבר/ת..." : "כניסה"}
         </button>

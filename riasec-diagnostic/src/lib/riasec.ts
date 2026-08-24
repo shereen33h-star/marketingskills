@@ -16,37 +16,37 @@ export const RIASEC_META: Record<RiasecKey, RiasecCategoryMeta> = {
     key: "R",
     name: "מציאותי (Realistic)",
     shortDescription: "עבודה מעשית עם כלים, מכונות, טכניקה וחוץ",
-    color: "#2E7D32",
+    color: "#C1543C",
   },
   I: {
     key: "I",
     name: "חקרני (Investigative)",
     shortDescription: "מחקר, ניתוח, מדע ופתרון בעיות מורכבות",
-    color: "#1565C0",
+    color: "#3C7DC1",
   },
   A: {
     key: "A",
     name: "אמנותי (Artistic)",
     shortDescription: "יצירה, ביטוי עצמי, עיצוב וחופש מבני",
-    color: "#7B1FA2",
+    color: "#A24FC1",
   },
   S: {
     key: "S",
     name: "חברתי (Social)",
     shortDescription: "עזרה לאנשים, הוראה, ייעוץ ועבודת צוות",
-    color: "#EF6C00",
+    color: "#D9A62E",
   },
   E: {
     key: "E",
     name: "יזמי (Enterprising)",
     shortDescription: "הובלה, שכנוע, מכירות וניהול",
-    color: "#C62828",
+    color: "#4FAF63",
   },
   C: {
     key: "C",
     name: "קונבנציונלי (Conventional)",
     shortDescription: "ארגון, סדר, דיוק ועבודה עם נתונים",
-    color: "#00838F",
+    color: "#6B7A8F",
   },
 };
 

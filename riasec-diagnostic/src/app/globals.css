@@ -8,14 +8,37 @@ html {
 
 body {
   min-height: 100vh;
+  background: radial-gradient(ellipse at 50% -10%, #1a2c47 0%, #0f1b2d 55%) fixed;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Georgia, serif;
 }
 
 .focus-ring {
-  @apply outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2;
+  @apply outline-none focus-visible:ring-4 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+}
+
+.card {
+  @apply bg-panel border border-border rounded-2xl shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)];
+}
+
+.eyebrow {
+  @apply text-gold tracking-[0.12em] text-xs font-medium;
 }
 
 @media print {
+  body {
+    background: #fff;
+    color: #111;
+  }
   .no-print {
     display: none !important;
+  }
+  .card {
+    box-shadow: none;
+    border: none;
   }
 }

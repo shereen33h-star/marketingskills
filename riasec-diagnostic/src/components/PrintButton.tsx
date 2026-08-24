@@ -4,9 +4,9 @@ export default function PrintButton() {
   return (
     <button
       onClick={() => window.print()}
-      className="focus-ring no-print bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-xl px-5 py-2.5 text-sm transition-colors"
+      className="focus-ring no-print bg-transparent border border-border-light hover:bg-panel2 text-ink font-medium rounded-xl px-5 py-2.5 text-sm transition-colors"
     >
-      ייצוא כ-PDF (הדפסה) 🖨️
+      🖨️ הדפסה / שמירה כ-PDF
     </button>
   );
 }

@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
+import { Frank_Ruhl_Libre, Heebo } from "next/font/google";
 import "./globals.css";
+
+const display = Frank_Ruhl_Libre({
+  subsets: ["latin", "hebrew"],
+  weight: ["500", "700", "900"],
+  variable: "--font-display",
+});
+
+const body = Heebo({
+  subsets: ["latin", "hebrew"],
+  weight: ["300", "400", "500", "700"],
+  variable: "--font-body",
+});
 
 export const metadata: Metadata = {
   title: "מצפן קריירה - אבחון תחומי עניין מקצועיים",
@@ -13,10 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="he" dir="rtl">
-      <body className="bg-slate-50 text-slate-900 font-sans antialiased">
-        {children}
-      </body>
+    <html lang="he" dir="rtl" className={`${display.variable} ${body.variable}`}>
+      <body className="bg-bg text-ink font-sans antialiased">{children}</body>
     </html>
   );
 }
