@@ -57,6 +57,31 @@ model QuizResult {
   createdAt DateTime @default(now())
 
   answers Answer[]
+  payment Payment?
+}
+
+// תשלום עבור צפייה בתוצאה המלאה + הורדת PDF (יחס 1:1 מול QuizResult)
+model Payment {
+  id       String     @id @default(cuid())
+  resultId String     @unique
+  result   QuizResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
+
+  // טוקן אקראי שמוטבע ב-success/fail/notify URLs שאנחנו שולחים לספק הסליקה,
+  // כדי לאמת שהקריאה חוזרת מהתשלום הנכון ולא ניחוש/זיוף
+  token String @unique
+
+  amount   Float
+  currency String @default("ILS")
+
+  // pending -> נוצר ומחכה לתשלום | success -> שולם ואומת | failed -> נכשל/בוטל
+  status String @default("pending")
+
+  provider        String  @default("mock")
+  providerTxnId   String?
+  providerRawJson String? // תיעוד גולמי של תגובת ה-notify לצורך בדיקה/מחלוקות
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // תשובה בודדת לשאלה בבנק השאלות (questionId מתייחס ל-id בקובץ data/questions.json)

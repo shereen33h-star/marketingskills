@@ -96,7 +96,7 @@ export default function QuizRunner({ questions }: Props) {
         return;
       }
 
-      router.push(`/results/${data.resultId}`);
+      router.push(`/pay/${data.resultId}`);
     } catch {
       setSubmitError("בעיית תקשורת עם השרת. בדוק/י את החיבור ונסה/י שוב.");
       setStep("quiz");
@@ -215,7 +215,7 @@ export default function QuizRunner({ questions }: Props) {
             disabled={step === "submitting"}
             className="focus-ring bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 disabled:opacity-60 transition-transform"
           >
-            {step === "submitting" ? "שולח..." : "סיום וקבלת תוצאה ⟵"}
+            {step === "submitting" ? "שולח..." : "סיום ומעבר לתשלום ⟵"}
           </button>
         )}
 

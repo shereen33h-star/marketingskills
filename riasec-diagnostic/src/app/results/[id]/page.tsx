@@ -1,10 +1,18 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import ResultView from "@/components/ResultView";
 import { RiasecKey } from "@/lib/riasec";
 import { isTeacherAuthed } from "@/lib/teacherAuth";
+import { isResultPaid } from "@/lib/payments/service";
 
-export default async function ResultsPage({ params }: { params: { id: string } }) {
+export default async function ResultsPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams: { pdf?: string };
+}) {
+  const isPdfRender = searchParams.pdf === "1";
   const result = await prisma.quizResult.findUnique({
     where: { id: params.id },
     include: { student: true },
@@ -12,6 +20,11 @@ export default async function ResultsPage({ params }: { params: { id: string } }
 
   if (!result) {
     notFound();
+  }
+
+  const teacherView = isTeacherAuthed();
+  if (!teacherView && !(await isResultPaid(params.id))) {
+    redirect(`/pay/${params.id}`);
   }
 
   const percent: Record<RiasecKey, number> = {
@@ -34,6 +47,7 @@ export default async function ResultsPage({ params }: { params: { id: string } }
   return (
     <main className="min-h-screen px-4 py-10">
       <ResultView
+        hideActions={isPdfRender}
         data={{
           studentName: result.student.fullName,
           className: result.student.className,
@@ -43,7 +57,8 @@ export default async function ResultsPage({ params }: { params: { id: string } }
           attentionCheckFailed: result.attentionCheckFailed,
           percent,
           raw,
-          showTeacherFlags: isTeacherAuthed(),
+          showTeacherFlags: teacherView,
+          resultId: result.id,
         }}
       />
     </main>

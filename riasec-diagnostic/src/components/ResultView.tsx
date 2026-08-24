@@ -4,6 +4,7 @@ import { RIASEC_META, RIASEC_ORDER, RiasecKey } from "@/lib/riasec";
 import { getCombinationInsight, getCareerSuggestions } from "@/lib/insights";
 
 export interface ResultViewData {
+  resultId: string;
   studentName: string;
   className: string;
   createdAt: Date;
@@ -15,7 +16,14 @@ export interface ResultViewData {
   showTeacherFlags?: boolean;
 }
 
-export default function ResultView({ data }: { data: ResultViewData }) {
+export default function ResultView({
+  data,
+  hideActions = false,
+}: {
+  data: ResultViewData;
+  /** true כשמדובר בעמוד שמיועד ליצוא ל-PDF - מסתיר כפתורי פעולה שלא רלוונטיים בתוך הקובץ */
+  hideActions?: boolean;
+}) {
   const topThree = data.hollandCode.split("") as RiasecKey[];
   const insight = getCombinationInsight(topThree);
   const careers = getCareerSuggestions(topThree);
@@ -158,9 +166,19 @@ export default function ResultView({ data }: { data: ResultViewData }) {
         עם יועצת חינוכית, הורים או מורים - ולא כהחלטה סופית.
       </div>
 
-      <div className="text-center no-print">
-        <PrintButton />
-      </div>
+      {!hideActions && (
+        <div className="text-center no-print space-y-3">
+          <a
+            href={`/api/results/${data.resultId}/pdf`}
+            className="focus-ring inline-block bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 transition-transform"
+          >
+            ⬇️ הורדת התוצאה כקובץ PDF
+          </a>
+          <div>
+            <PrintButton />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
