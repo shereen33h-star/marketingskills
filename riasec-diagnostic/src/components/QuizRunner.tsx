@@ -15,11 +15,11 @@ interface Props {
   questions: QuestionDef[];
 }
 
-type Step = "intro" | "quiz" | "submitting";
+type Step = "quiz" | "details" | "submitting";
 
 export default function QuizRunner({ questions }: Props) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("intro");
+  const [step, setStep] = useState<Step>("quiz");
   const [fullName, setFullName] = useState("");
   const [className, setClassName] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -41,22 +41,13 @@ export default function QuizRunner({ questions }: Props) {
       E: { done: 0, total: 0 },
       C: { done: 0, total: 0 },
     };
-    questions.forEach((q, i) => {
+    questions.forEach((q) => {
       if (!q.category) return;
       totals[q.category].total += 1;
       if (answers[q.id] !== undefined) totals[q.category].done += 1;
     });
     return totals;
   }, [questions, answers]);
-
-  function startQuiz() {
-    if (!fullName.trim() || !className.trim()) {
-      setFormError("נא למלא שם מלא וכיתה כדי להתחיל");
-      return;
-    }
-    setFormError(null);
-    setStep("quiz");
-  }
 
   function selectAnswer(value: number) {
     const question = questions[current];
@@ -72,7 +63,16 @@ export default function QuizRunner({ questions }: Props) {
     if (current > 0) setCurrent((c) => c - 1);
   }
 
+  function goToDetails() {
+    setStep("details");
+  }
+
   async function submitQuiz() {
+    if (!fullName.trim() || !className.trim()) {
+      setFormError("נא למלא שם מלא וכיתה כדי לקבל את התוצאה");
+      return;
+    }
+    setFormError(null);
     setSubmitError(null);
     setStep("submitting");
 
@@ -92,21 +92,21 @@ export default function QuizRunner({ questions }: Props) {
 
       if (!res.ok) {
         setSubmitError(data.error ?? "אירעה שגיאה. נסה/י שוב.");
-        setStep("quiz");
+        setStep("details");
         return;
       }
 
       router.push(`/results/${data.resultId}`);
     } catch {
       setSubmitError("בעיית תקשורת עם השרת. בדוק/י את החיבור ונסה/י שוב.");
-      setStep("quiz");
+      setStep("details");
     }
   }
 
-  if (step === "intro") {
+  if (step === "details" || step === "submitting") {
     return (
       <div className="max-w-md w-full mx-auto card p-8 space-y-4 text-right">
-        <h2 className="font-display text-xl font-bold text-ink">קצת פרטים לפני שמתחילים</h2>
+        <h2 className="font-display text-xl font-bold text-ink">כמעט סיימת!</h2>
         <p className="text-sm text-ink-dim">
           אנחנו שומרים רק שם וכיתה - כדי שהמורה שלך יוכל/תוכל לראות את התוצאה.
         </p>
@@ -137,12 +137,23 @@ export default function QuizRunner({ questions }: Props) {
           </div>
         </div>
         {formError && <p className="text-riasec-R text-sm">{formError}</p>}
-        <button
-          onClick={startQuiz}
-          className="focus-ring w-full bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3.5 transition-transform"
-        >
-          המשך/י לשאלון
-        </button>
+        {submitError && <p className="text-riasec-R text-sm">{submitError}</p>}
+        <div className="flex gap-3">
+          <button
+            onClick={() => setStep("quiz")}
+            disabled={step === "submitting"}
+            className="focus-ring px-4 py-3 text-ink-dim border border-border-light rounded-xl disabled:opacity-40"
+          >
+            → חזרה לשאלות
+          </button>
+          <button
+            onClick={submitQuiz}
+            disabled={step === "submitting"}
+            className="focus-ring flex-1 bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3.5 disabled:opacity-60 transition-transform"
+          >
+            {step === "submitting" ? "שולח..." : "הצג/י את התוצאה שלי ✓"}
+          </button>
+        </div>
       </div>
     );
   }
@@ -211,11 +222,10 @@ export default function QuizRunner({ questions }: Props) {
 
         {current === questions.length - 1 && allAnswered && (
           <button
-            onClick={submitQuiz}
-            disabled={step === "submitting"}
-            className="focus-ring bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 disabled:opacity-60 transition-transform"
+            onClick={goToDetails}
+            className="focus-ring bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 transition-transform"
           >
-            {step === "submitting" ? "שולח..." : "סיימתי - הצג/י את התוצאה שלי ✓"}
+            סיימתי - לקבלת התוצאה ⟵
           </button>
         )}
 
@@ -228,12 +238,6 @@ export default function QuizRunner({ questions }: Props) {
           </button>
         )}
       </div>
-
-      {submitError && (
-        <p className="text-riasec-R text-sm text-center bg-riasec-R/10 border border-riasec-R/30 rounded-lg p-3">
-          {submitError}
-        </p>
-      )}
     </div>
   );
 }
