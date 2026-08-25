@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import ResultView from "@/components/ResultView";
-import { RiasecKey } from "@/lib/riasec";
 import { isTeacherAuthed } from "@/lib/teacherAuth";
+import { DimensionScore } from "@/lib/scoring";
 
 export default async function ResultsPage({
   params,
@@ -23,22 +23,12 @@ export default async function ResultsPage({
 
   const teacherView = isTeacherAuthed();
 
-  const percent: Record<RiasecKey, number> = {
-    R: result.percentR,
-    I: result.percentI,
-    A: result.percentA,
-    S: result.percentS,
-    E: result.percentE,
-    C: result.percentC,
-  };
-  const raw: Record<RiasecKey, number> = {
-    R: result.scoreR,
-    I: result.scoreI,
-    A: result.scoreA,
-    S: result.scoreS,
-    E: result.scoreE,
-    C: result.scoreC,
-  };
+  let dimensions: Record<string, DimensionScore> = {};
+  try {
+    dimensions = JSON.parse(result.dimensionsJson);
+  } catch {
+    dimensions = {};
+  }
 
   return (
     <main className="min-h-screen px-4 py-10">
@@ -51,8 +41,8 @@ export default async function ResultsPage({
           hollandCode: result.hollandCode,
           isTie: result.isTie,
           attentionCheckFailed: result.attentionCheckFailed,
-          percent,
-          raw,
+          dimensions,
+          aiSummary: result.aiSummary,
           showTeacherFlags: teacherView,
           resultId: result.id,
         }}

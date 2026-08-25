@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { computeScoring, RawAnswer } from "@/lib/scoring";
+import { getAllQuestions } from "@/lib/questions";
+import { generatePersonalizedSummary } from "@/lib/ai/personalize";
 
 export async function POST(req: NextRequest) {
-  let body: { fullName?: string; className?: string; answers?: RawAnswer[] };
+  let body: { fullName?: string; className?: string; language?: string; answers?: RawAnswer[] };
   try {
     body = await req.json();
   } catch {
@@ -12,6 +14,7 @@ export async function POST(req: NextRequest) {
 
   const fullName = body.fullName?.trim();
   const className = body.className?.trim();
+  const language = body.language === "ar" ? "ar" : "he";
   const answers = body.answers;
 
   if (!fullName || !className) {
@@ -20,7 +23,13 @@ export async function POST(req: NextRequest) {
   if (!Array.isArray(answers) || answers.length === 0) {
     return NextResponse.json({ error: "לא התקבלו תשובות לשאלון" }, { status: 400 });
   }
-  if (answers.some((a) => typeof a.value !== "number" || a.value < 1 || a.value > 4 || !a.questionId)) {
+
+  const validQuestionIds = new Set(getAllQuestions().map((q) => q.id));
+  if (
+    answers.some(
+      (a) => typeof a.selectedKey !== "string" || !a.questionId || !validQuestionIds.has(a.questionId)
+    )
+  ) {
     return NextResponse.json({ error: "נמצאו תשובות לא תקינות בשאלון" }, { status: 400 });
   }
 
@@ -35,27 +44,41 @@ export async function POST(req: NextRequest) {
       return tx.quizResult.create({
         data: {
           studentId: student.id,
-          scoreR: scoring.raw.R,
-          scoreI: scoring.raw.I,
-          scoreA: scoring.raw.A,
-          scoreS: scoring.raw.S,
-          scoreE: scoring.raw.E,
-          scoreC: scoring.raw.C,
-          percentR: scoring.percent.R,
-          percentI: scoring.percent.I,
-          percentA: scoring.percent.A,
-          percentS: scoring.percent.S,
-          percentE: scoring.percent.E,
-          percentC: scoring.percent.C,
+          scoreR: scoring.dimensions.R?.raw ?? 0,
+          scoreI: scoring.dimensions.I?.raw ?? 0,
+          scoreA: scoring.dimensions.A?.raw ?? 0,
+          scoreS: scoring.dimensions.S?.raw ?? 0,
+          scoreE: scoring.dimensions.E?.raw ?? 0,
+          scoreC: scoring.dimensions.C?.raw ?? 0,
+          percentR: scoring.dimensions.R?.percent ?? 0,
+          percentI: scoring.dimensions.I?.percent ?? 0,
+          percentA: scoring.dimensions.A?.percent ?? 0,
+          percentS: scoring.dimensions.S?.percent ?? 0,
+          percentE: scoring.dimensions.E?.percent ?? 0,
+          percentC: scoring.dimensions.C?.percent ?? 0,
           hollandCode: scoring.hollandCode,
           isTie: scoring.isTie,
-          attentionCheckFailed: scoring.attentionCheckFailed,
+          attentionCheckFailed: scoring.patternFlagged,
+          dimensionsJson: JSON.stringify(scoring.dimensions),
+          language,
           answers: {
-            create: answers.map((a) => ({ questionId: a.questionId, value: a.value })),
+            create: answers.map((a) => ({ questionId: a.questionId, selectedKey: a.selectedKey })),
           },
         },
       });
     });
+
+    // תובנה אישית מה-AI - לא חוסמת את השמירה אם נכשלת, רק מעשירה את התוצאה כשהיא מצליחה
+    const aiSummary = await generatePersonalizedSummary({
+      fullName,
+      language,
+      hollandCode: scoring.hollandCode,
+      dimensions: scoring.dimensions,
+      answers,
+    });
+    if (aiSummary) {
+      await prisma.quizResult.update({ where: { id: quizResult.id }, data: { aiSummary } });
+    }
 
     return NextResponse.json({ resultId: quizResult.id }, { status: 201 });
   } catch (err: unknown) {
@@ -69,3 +92,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "אירעה שגיאה בשמירת התוצאה. נסה/י שוב." }, { status: 500 });
   }
 }
+

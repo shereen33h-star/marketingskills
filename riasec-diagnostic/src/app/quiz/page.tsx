@@ -1,5 +1,5 @@
 import QuizRunner from "@/components/QuizRunner";
-import { getAllQuestions } from "@/lib/scoring";
+import { getAllQuestions } from "@/lib/questions";
 
 export default function QuizPage() {
   const questions = getAllQuestions();

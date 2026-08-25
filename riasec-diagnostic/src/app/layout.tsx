@@ -1,17 +1,30 @@
 import type { Metadata } from "next";
-import { Frank_Ruhl_Libre, Heebo } from "next/font/google";
+import { Frank_Ruhl_Libre, Heebo, Amiri, Cairo } from "next/font/google";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import "./globals.css";
 
-const display = Frank_Ruhl_Libre({
+const displayHe = Frank_Ruhl_Libre({
   subsets: ["latin", "hebrew"],
   weight: ["500", "700", "900"],
-  variable: "--font-display",
+  variable: "--font-display-he",
 });
 
-const body = Heebo({
+const bodyHe = Heebo({
   subsets: ["latin", "hebrew"],
   weight: ["300", "400", "500", "700"],
-  variable: "--font-body",
+  variable: "--font-body-he",
+});
+
+const displayAr = Amiri({
+  subsets: ["latin", "arabic"],
+  weight: ["400", "700"],
+  variable: "--font-display-ar",
+});
+
+const bodyAr = Cairo({
+  subsets: ["latin", "arabic"],
+  weight: ["300", "400", "500", "700"],
+  variable: "--font-body-ar",
 });
 
 export const metadata: Metadata = {
@@ -26,8 +39,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="he" dir="rtl" className={`${display.variable} ${body.variable}`}>
-      <body className="bg-bg text-ink font-sans antialiased">{children}</body>
+    <html
+      lang="he"
+      dir="rtl"
+      className={`${displayHe.variable} ${bodyHe.variable} ${displayAr.variable} ${bodyAr.variable}`}
+    >
+      <body className="bg-bg text-ink font-sans antialiased">
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

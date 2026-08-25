@@ -1,4 +1,4 @@
-import { RIASEC_META, RIASEC_ORDER, RiasecKey } from "@/lib/riasec";
+import { DIMENSIONS, RIASEC_ORDER, RiasecKey } from "@/lib/dimensions";
 
 interface Props {
   percent: Record<RiasecKey, number>;
@@ -41,8 +41,8 @@ export default function RiasecHexRadar({ percent }: Props) {
         const [lx, ly] = hexPoint(MAX_R + 34, i * 60);
         return (
           <g key={key}>
-            <circle cx={dx} cy={dy} r={4.5} fill={RIASEC_META[key].color} stroke="#0F1B2D" strokeWidth={1.5} />
-            <text x={lx} y={ly} fill={RIASEC_META[key].color} fontSize={14} fontWeight={700} textAnchor="middle">
+            <circle cx={dx} cy={dy} r={4.5} fill={DIMENSIONS[key].color} stroke="#0F1B2D" strokeWidth={1.5} />
+            <text x={lx} y={ly} fill={DIMENSIONS[key].color} fontSize={14} fontWeight={700} textAnchor="middle">
               {key}
             </text>
             <text x={lx} y={ly + 16} fill="#9FB0C4" fontSize={11} textAnchor="middle">

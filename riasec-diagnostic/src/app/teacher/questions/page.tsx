@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { isTeacherAuthed } from "@/lib/teacherAuth";
-import { getAllQuestions } from "@/lib/scoring";
-import { RIASEC_META, RiasecKey } from "@/lib/riasec";
+import { getAllQuestions } from "@/lib/questions";
+import { DIMENSIONS } from "@/lib/dimensions";
 
 export default function TeacherQuestionsPage() {
   if (!isTeacherAuthed()) {
@@ -10,12 +10,6 @@ export default function TeacherQuestionsPage() {
   }
 
   const questions = getAllQuestions();
-  const byCategory = new Map<string, typeof questions>();
-  for (const q of questions) {
-    const key = q.category ?? "ATTENTION";
-    if (!byCategory.has(key)) byCategory.set(key, []);
-    byCategory.get(key)!.push(q);
-  }
 
   return (
     <main className="min-h-screen px-4 py-10">
@@ -31,29 +25,31 @@ export default function TeacherQuestionsPage() {
         </div>
 
         <div className="bg-gold/10 border border-gold/30 rounded-xl p-4 text-sm text-ink-dim leading-relaxed">
-          בנק השאלות שמור כקובץ קריא בנתיב{" "}
-          <code className="bg-bg px-1 rounded text-ink">data/questions.json</code>. כדי להוסיף,
-          לערוך או למחוק שאלה - פשוט לערוך את הקובץ הזה בעורך טקסט (יש בו הסבר עצמי בשדה{" "}
-          <code className="bg-bg px-1 rounded text-ink">_readme</code>). כל שאלה צריכה{" "}
-          <code className="bg-bg px-1 rounded text-ink">id</code> ייחודי, ו-
-          <code className="bg-bg px-1 rounded text-ink">category</code> אחד מתוך R / I / A / S / E
-          / C (או <code className="bg-bg px-1 rounded text-ink">null</code> לשאלת בקרה). אין צורך
-          להריץ שום דבר - השינויים ייכנסו לתוקף מיד בטעינה הבאה של האתר.
+          בנק השאלות מיובא במלואו מקובץ מקור חיצוני (30 שאלות בחירה יחידה,
+          עברית וערבית, עם ניקוד רב-ממדי) ונשמר בנתיב{" "}
+          <code className="bg-bg px-1 rounded text-ink">data/questions.json</code>. קובץ המקור
+          מוגדר כ&rdquo;מקור אמת&rdquo; - כדי לשמור על תקפות הניקוד, אין להוסיף או לשנות תוכן שאלות/תשובות
+          בלי לתאם עם בעל/ת התוכן. סדר האפשרויות מוצג מעורבב באופן אקראי לכל תלמיד/ה (התוכן והניקוד
+          תמיד נשארים צמודים זה לזה).
         </div>
 
-        {Array.from(byCategory.entries()).map(([category, qs]) => (
-          <section key={category} className="card p-6">
+        {questions.map((q) => (
+          <section key={q.id} className="card p-6">
             <h2
-              className="font-display font-bold text-ink mb-3"
-              style={category !== "ATTENTION" ? { color: RIASEC_META[category as RiasecKey].color } : undefined}
+              className="font-display font-bold text-ink mb-1"
+              style={{ color: DIMENSIONS[q.dimensionCode]?.color }}
             >
-              {category === "ATTENTION" ? "שאלות בקרת תשומת-לב" : RIASEC_META[category as RiasecKey].name}{" "}
-              <span className="text-ink-dim font-normal text-sm">({qs.length})</span>
+              {DIMENSIONS[q.dimensionCode]?.he ?? q.dimensionName}{" "}
+              <span className="text-ink-dim font-normal text-xs">[{q.id}]</span>
             </h2>
-            <ol className="space-y-1.5 text-sm text-ink-dim list-decimal pr-5">
-              {qs.map((q) => (
-                <li key={q.id}>
-                  <span className="text-ink-dim/50 text-xs ml-1">[{q.id}]</span> {q.text}
+            <p className="text-ink mb-3">{q.text.he}</p>
+            <ol className="space-y-1.5 text-sm text-ink-dim list-[upper-alpha] pr-5">
+              {q.options.map((opt) => (
+                <li key={opt.key}>
+                  {opt.text.he}{" "}
+                  <span className="text-xs text-ink-dim/50">
+                    ({opt.scoring.map((s) => `${s.dim}+${s.delta}`).join(", ")})
+                  </span>
                 </li>
               ))}
             </ol>

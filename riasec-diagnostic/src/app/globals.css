@@ -4,6 +4,13 @@
 
 html {
   scroll-behavior: smooth;
+  --font-display: var(--font-display-he);
+  --font-body: var(--font-body-he);
+}
+
+html[data-lang="ar"] {
+  --font-display: var(--font-display-ar);
+  --font-body: var(--font-body-ar);
 }
 
 body {

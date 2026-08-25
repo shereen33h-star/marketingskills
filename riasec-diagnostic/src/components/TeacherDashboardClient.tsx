@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { RIASEC_META, RIASEC_ORDER, RiasecKey } from "@/lib/riasec";
+import { DIMENSIONS, RIASEC_ORDER, RiasecKey } from "@/lib/dimensions";
 
 export interface StudentRow {
   resultId: string;
@@ -68,13 +68,13 @@ export default function TeacherDashboardClient({ students }: { students: Student
         <div className="space-y-2.5">
           {RIASEC_ORDER.map((key) => (
             <div key={key} className="flex items-center gap-3">
-              <span className="w-32 text-xs text-ink-dim shrink-0">{RIASEC_META[key].name}</span>
+              <span className="w-32 text-xs text-ink-dim shrink-0">{DIMENSIONS[key].he}</span>
               <div className="flex-1 bg-border rounded-full h-2.5 overflow-hidden">
                 <div
                   className="h-2.5 rounded-full"
                   style={{
                     width: `${(letterCounts[key] / maxCount) * 100}%`,
-                    backgroundColor: RIASEC_META[key].color,
+                    backgroundColor: DIMENSIONS[key].color,
                   }}
                 />
               </div>

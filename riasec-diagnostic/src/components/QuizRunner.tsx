@@ -2,57 +2,49 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LIKERT_OPTIONS, RIASEC_META, RIASEC_ORDER, RiasecKey } from "@/lib/riasec";
-
-interface QuestionDef {
-  id: string;
-  category: RiasecKey | null;
-  type: "likert" | "attention";
-  text: string;
-}
+import { Question, t } from "@/lib/questions";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import LanguageToggle from "./LanguageToggle";
 
 interface Props {
-  questions: QuestionDef[];
+  questions: Question[];
 }
 
 type Step = "quiz" | "details" | "submitting";
 
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export default function QuizRunner({ questions }: Props) {
   const router = useRouter();
+  const { lang, tr } = useLanguage();
+
   const [step, setStep] = useState<Step>("quiz");
   const [fullName, setFullName] = useState("");
   const [className, setClassName] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [current, setCurrent] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const overallProgress = useMemo(
-    () => Math.round((Object.keys(answers).length / questions.length) * 100),
-    [answers, questions.length]
+  // סדר האפשרויות מעורבב פעם אחת לכל שאלה (נשמר גם בניווט אחורה), התוכן והניקוד נשארים צמודים לאפשרות
+  const shuffledOrders = useMemo(
+    () => questions.map((q) => shuffle(q.options)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
   );
 
-  const categoryProgress = useMemo(() => {
-    const totals: Record<RiasecKey, { done: number; total: number }> = {
-      R: { done: 0, total: 0 },
-      I: { done: 0, total: 0 },
-      A: { done: 0, total: 0 },
-      S: { done: 0, total: 0 },
-      E: { done: 0, total: 0 },
-      C: { done: 0, total: 0 },
-    };
-    questions.forEach((q) => {
-      if (!q.category) return;
-      totals[q.category].total += 1;
-      if (answers[q.id] !== undefined) totals[q.category].done += 1;
-    });
-    return totals;
-  }, [questions, answers]);
+  const overallProgress = Math.round((Object.keys(answers).length / questions.length) * 100);
 
-  function selectAnswer(value: number) {
+  function selectAnswer(key: string) {
     const question = questions[current];
-    const next = { ...answers, [question.id]: value };
-    setAnswers(next);
+    setAnswers((prev) => ({ ...prev, [question.id]: key }));
 
     if (current < questions.length - 1) {
       setTimeout(() => setCurrent((c) => c + 1), 150);
@@ -69,7 +61,7 @@ export default function QuizRunner({ questions }: Props) {
 
   async function submitQuiz() {
     if (!fullName.trim() || !className.trim()) {
-      setFormError("נא למלא שם מלא וכיתה כדי לקבל את התוצאה");
+      setFormError(tr("detailsMissingFields"));
       return;
     }
     setFormError(null);
@@ -79,7 +71,8 @@ export default function QuizRunner({ questions }: Props) {
     const payload = {
       fullName: fullName.trim(),
       className: className.trim(),
-      answers: Object.entries(answers).map(([questionId, value]) => ({ questionId, value })),
+      language: lang,
+      answers: Object.entries(answers).map(([questionId, selectedKey]) => ({ questionId, selectedKey })),
     };
 
     try {
@@ -91,14 +84,14 @@ export default function QuizRunner({ questions }: Props) {
       const data = await res.json();
 
       if (!res.ok) {
-        setSubmitError(data.error ?? "אירעה שגיאה. נסה/י שוב.");
+        setSubmitError(data.error ?? tr("submitGenericError"));
         setStep("details");
         return;
       }
 
       router.push(`/results/${data.resultId}`);
     } catch {
-      setSubmitError("בעיית תקשורת עם השרת. בדוק/י את החיבור ונסה/י שוב.");
+      setSubmitError(tr("submitNetworkError"));
       setStep("details");
     }
   }
@@ -106,33 +99,34 @@ export default function QuizRunner({ questions }: Props) {
   if (step === "details" || step === "submitting") {
     return (
       <div className="max-w-md w-full mx-auto card p-8 space-y-4 text-right">
-        <h2 className="font-display text-xl font-bold text-ink">כמעט סיימת!</h2>
-        <p className="text-sm text-ink-dim">
-          אנחנו שומרים רק שם וכיתה - כדי שהמורה שלך יוכל/תוכל לראות את התוצאה.
-        </p>
+        <div className="flex justify-between items-center">
+          <h2 className="font-display text-xl font-bold text-ink">{tr("detailsTitle")}</h2>
+          <LanguageToggle />
+        </div>
+        <p className="text-sm text-ink-dim">{tr("detailsLead")}</p>
         <div className="space-y-4">
           <div>
             <label className="block text-xs text-ink-dim mb-1.5" htmlFor="fullName">
-              שם מלא
+              {tr("detailsNameLabel")}
             </label>
             <input
               id="fullName"
               className="focus-ring w-full rounded-lg border border-border-light bg-bg text-ink px-3.5 py-3 text-sm"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="לדוגמה: נועה כהן"
+              placeholder={tr("detailsNamePlaceholder")}
             />
           </div>
           <div>
             <label className="block text-xs text-ink-dim mb-1.5" htmlFor="className">
-              כיתה
+              {tr("detailsClassLabel")}
             </label>
             <input
               id="className"
               className="focus-ring w-full rounded-lg border border-border-light bg-bg text-ink px-3.5 py-3 text-sm"
               value={className}
               onChange={(e) => setClassName(e.target.value)}
-              placeholder="לדוגמה: י'3"
+              placeholder={tr("detailsClassPlaceholder")}
             />
           </div>
         </div>
@@ -144,14 +138,14 @@ export default function QuizRunner({ questions }: Props) {
             disabled={step === "submitting"}
             className="focus-ring px-4 py-3 text-ink-dim border border-border-light rounded-xl disabled:opacity-40"
           >
-            → חזרה לשאלות
+            {tr("detailsBack")}
           </button>
           <button
             onClick={submitQuiz}
             disabled={step === "submitting"}
             className="focus-ring flex-1 bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3.5 disabled:opacity-60 transition-transform"
           >
-            {step === "submitting" ? "שולח..." : "הצג/י את התוצאה שלי ✓"}
+            {step === "submitting" ? tr("detailsSubmitting") : tr("detailsSubmit")}
           </button>
         </div>
       </div>
@@ -159,53 +153,43 @@ export default function QuizRunner({ questions }: Props) {
   }
 
   const question = questions[current];
-  const selectedValue = answers[question?.id];
+  const options = shuffledOrders[current];
+  const selectedKey = answers[question?.id];
   const answeredCount = Object.keys(answers).length;
   const allAnswered = answeredCount === questions.length;
 
   return (
     <div className="max-w-xl w-full mx-auto space-y-6">
-      <div>
-        <div className="flex justify-between text-xs text-ink-dim mb-2">
-          <span>
-            שאלה {current + 1} מתוך {questions.length}
-          </span>
-          <span>{overallProgress}% הושלם</span>
+      <div className="flex justify-between items-center">
+        <div className="flex-1">
+          <div className="flex justify-between text-xs text-ink-dim mb-2">
+            <span>{tr("quizProgress", { current: current + 1, total: questions.length })}</span>
+            <span>{tr("quizPercentDone", { percent: overallProgress })}</span>
+          </div>
+          <div className="w-full h-1.5 rounded bg-border overflow-hidden" role="progressbar" aria-valuenow={overallProgress} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full bg-gold transition-all duration-300" style={{ width: `${overallProgress}%` }} />
+          </div>
         </div>
-        <div className="flex gap-1" role="progressbar" aria-valuenow={overallProgress} aria-valuemin={0} aria-valuemax={100}>
-          {RIASEC_ORDER.map((key) => {
-            const { done, total } = categoryProgress[key];
-            const pct = total ? Math.round((100 * done) / total) : 0;
-            return (
-              <div key={key} className="flex-1 h-1.5 rounded bg-border overflow-hidden">
-                <div
-                  className="h-full transition-all duration-300"
-                  style={{ width: `${pct}%`, backgroundColor: RIASEC_META[key].color }}
-                />
-              </div>
-            );
-          })}
+        <div className="mr-4">
+          <LanguageToggle />
         </div>
       </div>
 
       <div className="card p-7 min-h-[220px] flex flex-col justify-between text-right">
-        <div>
-          <p className="text-xs text-ink-dim mb-2">עד כמה היית נהנה/ת מ...</p>
-          <p className="font-display text-2xl font-bold leading-snug mb-7">{question.text}</p>
-        </div>
+        <p className="font-display text-2xl font-bold leading-snug mb-7">{t(question.text, lang)}</p>
 
         <div className="flex flex-col gap-2.5">
-          {LIKERT_OPTIONS.map((opt) => (
+          {options.map((opt) => (
             <button
-              key={opt.value}
-              onClick={() => selectAnswer(opt.value)}
+              key={opt.key}
+              onClick={() => selectAnswer(opt.key)}
               className={`focus-ring rounded-xl border px-4 py-3.5 text-right transition-colors ${
-                selectedValue === opt.value
+                selectedKey === opt.key
                   ? "border-gold bg-gold/10 text-ink font-bold"
                   : "border-border-light bg-bg hover:border-gold-dim hover:bg-[#152238]"
               }`}
             >
-              {opt.label}
+              {t(opt.text, lang)}
             </button>
           ))}
         </div>
@@ -217,7 +201,7 @@ export default function QuizRunner({ questions }: Props) {
           disabled={current === 0}
           className="focus-ring px-4 py-2 text-ink-dim disabled:opacity-30 hover:text-ink border border-border-light rounded-lg bg-transparent"
         >
-          → הקודם
+          {tr("quizPrev")}
         </button>
 
         {current === questions.length - 1 && allAnswered && (
@@ -225,16 +209,16 @@ export default function QuizRunner({ questions }: Props) {
             onClick={goToDetails}
             className="focus-ring bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 transition-transform"
           >
-            סיימתי - לקבלת התוצאה ⟵
+            {tr("quizFinish")}
           </button>
         )}
 
-        {current < questions.length - 1 && selectedValue !== undefined && (
+        {current < questions.length - 1 && selectedKey !== undefined && (
           <button
             onClick={() => setCurrent((c) => c + 1)}
             className="focus-ring px-4 py-2 text-gold hover:text-gold-dim font-medium"
           >
-            הבא ⟵
+            {tr("quizNext")}
           </button>
         )}
       </div>

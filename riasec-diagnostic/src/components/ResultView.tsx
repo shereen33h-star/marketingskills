@@ -1,7 +1,12 @@
+"use client";
+
 import RiasecHexRadar from "./RiasecHexRadar";
 import PrintButton from "./PrintButton";
-import { RIASEC_META, RIASEC_ORDER, RiasecKey } from "@/lib/riasec";
+import LanguageToggle from "./LanguageToggle";
+import { DIMENSIONS, RIASEC_ORDER, RiasecKey, SKILL_DIMENSIONS, FIELD_DIMENSIONS } from "@/lib/dimensions";
 import { getCombinationInsight, getCareerSuggestions } from "@/lib/insights";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { DimensionScore } from "@/lib/scoring";
 
 export interface ResultViewData {
   resultId: string;
@@ -11,8 +16,8 @@ export interface ResultViewData {
   hollandCode: string;
   isTie: boolean;
   attentionCheckFailed: boolean;
-  percent: Record<RiasecKey, number>;
-  raw: Record<RiasecKey, number>;
+  dimensions: Record<string, DimensionScore>;
+  aiSummary: string | null;
   showTeacherFlags?: boolean;
 }
 
@@ -24,20 +29,44 @@ export default function ResultView({
   /** true כשמדובר בעמוד שמיועד ליצוא ל-PDF - מסתיר כפתורי פעולה שלא רלוונטיים בתוך הקובץ */
   hideActions?: boolean;
 }) {
+  const { lang, tr } = useLanguage();
+
   const topThree = data.hollandCode.split("") as RiasecKey[];
   const insight = getCombinationInsight(topThree);
   const careers = getCareerSuggestions(topThree);
 
-  const sortedForList = [...RIASEC_ORDER].sort((a, b) => data.percent[b] - data.percent[a]);
+  const percent: Record<RiasecKey, number> = {
+    R: data.dimensions.R?.percent ?? 0,
+    I: data.dimensions.I?.percent ?? 0,
+    A: data.dimensions.A?.percent ?? 0,
+    S: data.dimensions.S?.percent ?? 0,
+    E: data.dimensions.E?.percent ?? 0,
+    C: data.dimensions.C?.percent ?? 0,
+  };
+  const sortedRiasec = [...RIASEC_ORDER].sort((a, b) => percent[b] - percent[a]);
+
+  const topSkills = [...SKILL_DIMENSIONS]
+    .sort((a, b) => (data.dimensions[b.code]?.percent ?? 0) - (data.dimensions[a.code]?.percent ?? 0))
+    .slice(0, 5);
+  const topFields = [...FIELD_DIMENSIONS]
+    .sort((a, b) => (data.dimensions[b.code]?.percent ?? 0) - (data.dimensions[a.code]?.percent ?? 0))
+    .slice(0, 5);
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6 pb-16 text-right">
       <div className="card p-8">
-        <div className="eyebrow mb-2">
-          התוצאה של {data.studentName} · כיתה {data.className}
+        <div className="flex justify-between items-start mb-2">
+          <div className="eyebrow">
+            {tr("resultsFor", { name: data.studentName, className: data.className })}
+          </div>
+          {!hideActions && (
+            <div className="no-print">
+              <LanguageToggle />
+            </div>
+          )}
         </div>
         <p className="text-xs text-ink-dim/70 mb-6">
-          {new Date(data.createdAt).toLocaleDateString("he-IL", {
+          {new Date(data.createdAt).toLocaleDateString(lang === "ar" ? "ar" : "he-IL", {
             year: "numeric",
             month: "long",
             day: "numeric",
@@ -46,39 +75,32 @@ export default function ResultView({
 
         {data.showTeacherFlags && (data.attentionCheckFailed || data.isTie) && (
           <div className="no-print bg-riasec-S/10 border border-riasec-S/40 rounded-xl p-4 text-sm text-ink space-y-1 mb-6">
-            <p className="font-semibold">🔎 לתשומת לב המורה:</p>
-            {data.attentionCheckFailed && (
-              <p className="text-ink-dim">
-                ייתכן שנדרש מענה חוזר - התלמיד/ה לא ענה/תה כצפוי על שאלות בקרת התשומת-לב.
-              </p>
-            )}
-            {data.isTie && <p className="text-ink-dim">קיים תיקו בין קטגוריות מובילות - הקוד נקבע לפי סדר קנוני.</p>}
+            <p className="font-semibold">{tr("teacherFlagTitle")}</p>
+            {data.attentionCheckFailed && <p className="text-ink-dim">{tr("teacherFlagPattern")}</p>}
+            {data.isTie && <p className="text-ink-dim">{tr("teacherFlagTie")}</p>}
           </div>
         )}
 
+        <p className="text-center text-ink-dim text-xs mb-1">{tr("hollandCodeLabel")}</p>
         <div className="flex justify-center gap-1 mb-1">
           {topThree.map((key) => (
             <span
               key={key}
               className="font-display font-black text-5xl sm:text-6xl leading-none"
-              style={{ color: RIASEC_META[key].color }}
+              style={{ color: DIMENSIONS[key].color }}
             >
               {key}
             </span>
           ))}
         </div>
         <p className="text-center text-ink-dim text-sm mb-6">
-          {topThree.map((k) => RIASEC_META[k].name).join(" · ")}
+          {topThree.map((k) => DIMENSIONS[k][lang]).join(" · ")}
         </p>
-        {data.isTie && (
-          <p className="text-center text-xs text-ink-dim/70 mb-6">
-            (יש לך תיקו בין כמה תחומים - זה בסדר גמור, זה רק אומר שיש לך יותר מתחום עניין דומיננטי אחד)
-          </p>
-        )}
+        {data.isTie && <p className="text-center text-xs text-ink-dim/70 mb-6">{tr("tieNote")}</p>}
 
         <div className="flex justify-center my-2">
           <div className="w-full max-w-[360px]">
-            <RiasecHexRadar percent={data.percent} />
+            <RiasecHexRadar percent={percent} />
           </div>
         </div>
 
@@ -87,13 +109,20 @@ export default function ResultView({
             <span key={key} className="text-ink-dim inline-flex items-center gap-1.5">
               <span
                 className="inline-block w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: RIASEC_META[key].color }}
+                style={{ backgroundColor: DIMENSIONS[key].color }}
               />
-              {key} - {RIASEC_META[key].name}
+              {key} - {DIMENSIONS[key][lang]}
             </span>
           ))}
         </div>
       </div>
+
+      {data.aiSummary && (
+        <div className="card p-8">
+          <h2 className="font-display text-lg font-bold text-ink mb-3">{tr("aiInsightTitle")}</h2>
+          <p className="text-ink-dim leading-relaxed text-sm whitespace-pre-line">{data.aiSummary}</p>
+        </div>
+      )}
 
       <div className="card p-8">
         <div className="pr-4 mb-5 border-r-[3px] border-gold">
@@ -103,7 +132,7 @@ export default function ResultView({
 
         {insight.strengths.length > 0 && (
           <div className="mb-5">
-            <h3 className="font-semibold text-ink text-sm mb-2">החוזקות שלך:</h3>
+            <h3 className="font-semibold text-ink text-sm mb-2">{tr("strengthsTitle")}</h3>
             <ul className="flex flex-wrap gap-2">
               {insight.strengths.map((s) => (
                 <li
@@ -119,17 +148,28 @@ export default function ResultView({
 
         {insight.workStyle && (
           <div>
-            <h3 className="font-semibold text-ink text-sm mb-1">סגנון עבודה מועדף:</h3>
+            <h3 className="font-semibold text-ink text-sm mb-1">{tr("workStyleTitle")}</h3>
             <p className="text-ink-dim text-sm">{insight.workStyle}</p>
           </div>
         )}
       </div>
 
       <div className="card p-8">
-        <h2 className="font-display text-lg font-bold text-ink mb-1">
-          מסלולי לימוד ומקצועות שכדאי להכיר 🎓
-        </h2>
-        <p className="text-ink-dim text-xs mb-5">בהתבסס על קוד ההולנד שלך: {data.hollandCode}</p>
+        <h2 className="font-display text-base font-bold text-ink mb-1">{tr("skillsTitle")}</h2>
+        <p className="text-ink-dim text-xs mb-4">{tr("skillsSubtitle")}</p>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {topSkills.map((d) => (
+            <div key={d.code} className="flex items-center justify-between bg-bg/60 border border-border rounded-lg px-3 py-2 text-sm">
+              <span className="text-ink-dim">{d[lang]}</span>
+              <span className="text-gold text-xs font-semibold">{data.dimensions[d.code]?.percent ?? 0}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card p-8">
+        <h2 className="font-display text-lg font-bold text-ink mb-1">{tr("careersTitle")}</h2>
+        <p className="text-ink-dim text-xs mb-5">{tr("careersSubtitle", { code: data.hollandCode })}</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {careers.map((c) => (
             <div key={c} className="flex items-center gap-2 bg-bg/60 border border-border rounded-lg px-3 py-2 text-ink-dim text-sm">
@@ -141,29 +181,45 @@ export default function ResultView({
       </div>
 
       <div className="card p-8">
-        <h2 className="font-display text-base font-bold text-ink mb-4">פירוט הציונים לפי קטגוריה</h2>
+        <h2 className="font-display text-base font-bold text-ink mb-1">{tr("fieldsTitle")}</h2>
+        <p className="text-ink-dim text-xs mb-4">{tr("fieldsSubtitle")}</p>
         <div className="space-y-2.5">
-          {sortedForList.map((key) => (
-            <div key={key} className="flex items-center gap-3">
-              <span className="w-32 text-xs text-ink-dim shrink-0">{RIASEC_META[key].name}</span>
+          {topFields.map((d) => (
+            <div key={d.code} className="flex items-center gap-3">
+              <span className="w-40 text-xs text-ink-dim shrink-0">{d[lang]}</span>
               <div className="flex-1 bg-border rounded-full h-2.5 overflow-hidden">
                 <div
                   className="h-2.5 rounded-full"
-                  style={{ width: `${data.percent[key]}%`, backgroundColor: RIASEC_META[key].color }}
+                  style={{ width: `${data.dimensions[d.code]?.percent ?? 0}%`, backgroundColor: d.color }}
                 />
               </div>
-              <span className="w-9 text-xs text-ink-dim text-left">{data.percent[key]}%</span>
+              <span className="w-9 text-xs text-ink-dim text-left">{data.dimensions[d.code]?.percent ?? 0}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card p-8">
+        <h2 className="font-display text-base font-bold text-ink mb-4">{tr("breakdownTitle")}</h2>
+        <div className="space-y-2.5">
+          {sortedRiasec.map((key) => (
+            <div key={key} className="flex items-center gap-3">
+              <span className="w-32 text-xs text-ink-dim shrink-0">{DIMENSIONS[key][lang]}</span>
+              <div className="flex-1 bg-border rounded-full h-2.5 overflow-hidden">
+                <div
+                  className="h-2.5 rounded-full"
+                  style={{ width: `${percent[key]}%`, backgroundColor: DIMENSIONS[key].color }}
+                />
+              </div>
+              <span className="w-9 text-xs text-ink-dim text-left">{percent[key]}%</span>
             </div>
           ))}
         </div>
       </div>
 
       <div className="border border-dashed border-border-light rounded-xl p-5 text-sm text-ink-dim leading-relaxed">
-        <strong className="block text-ink mb-1">⚠️ דיסקליימר חשוב</strong>
-        זהו כלי לחקר עצמי ולהעלאת מודעות בלבד, ולא אבחון פסיכולוגי או מבחן
-        כישרון. התוצאה משקפת <strong className="text-ink">תחומי עניין</strong> - לא יכולת, לא כישרון
-        ולא הבטחה להצלחה במקצוע כלשהו. כדאי להשתמש בתוצאה כנקודת פתיחה לשיחה
-        עם יועצת חינוכית, הורים או מורים - ולא כהחלטה סופית.
+        <strong className="block text-ink mb-1">{tr("disclaimerTitle")}</strong>
+        {tr("disclaimerBody")}
       </div>
 
       {!hideActions && (
@@ -172,7 +228,7 @@ export default function ResultView({
             href={`/api/results/${data.resultId}/pdf`}
             className="focus-ring inline-block bg-gold hover:-translate-y-0.5 text-[#1a1305] font-bold rounded-xl px-6 py-3 transition-transform"
           >
-            ⬇️ הורדת התוצאה כקובץ PDF
+            {tr("downloadPdf")}
           </a>
           <div>
             <PrintButton />

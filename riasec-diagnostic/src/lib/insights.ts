@@ -1,6 +1,6 @@
 import combinationsData from "@data/combinations.json";
 import careersData from "@data/careers.json";
-import { RIASEC_ORDER, RiasecKey } from "./riasec";
+import { RIASEC_ORDER, RiasecKey } from "./dimensions";
 
 interface CombinationEntry {
   title: string;

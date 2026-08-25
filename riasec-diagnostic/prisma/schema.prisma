@@ -29,7 +29,9 @@ model QuizResult {
   studentId String  @unique
   student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-  // ציון גולמי לכל קטגוריה (טווח 10-40)
+  // ציון RIASEC גולמי לכל קטגוריה - סכום כל התוספות (deltas) שהקטגוריה קיבלה
+  // מכל שאלה בשאלון (לא רק מהשאלות ה"שייכות" לה - כל שאלה יכולה לתרום גם
+  // לקטגוריות משניות). הטווח משתנה לפי בנק השאלות, ראה MAX_POSSIBLE ב-scoring.ts
   scoreR Int
   scoreI Int
   scoreA Int
@@ -37,7 +39,7 @@ model QuizResult {
   scoreE Int
   scoreC Int
 
-  // ציון מנורמל באחוזים (0-100) לכל קטגוריה
+  // ציון מנורמל באחוזים (0-100) לכל קטגוריה, יחסית למקסימום האפשרי בפועל
   percentR Float
   percentI Float
   percentA Float
@@ -51,8 +53,24 @@ model QuizResult {
   // האם היה תיקו בין הקטגוריה השלישית לרביעית (או קודם)
   isTie Boolean @default(false)
 
-  // דגל למורה: תשובות בקרת תשומת-לב מצביעות על מענה לא אמין
+  // JSON מסודר של כל 29 הממדים (RIASEC + כישורים/סגנון עבודה + תחומי עניין
+  // אקדמיים) - כל אחד עם ניקוד גולמי, מקסימום אפשרי ואחוז. מכיל את אותו
+  // מידע כמו scoreR..percentC למעלה, בתוספת שאר הממדים. ראה src/lib/scoring.ts
+  dimensionsJson String @default("{}")
+
+  // דגל למורה: נגזר מדפוס התשובות (למשל בחירה חוזרת של אותה עמדה A-F כמעט
+  // בכל שאלה) ולא משאלות בקרה ייעודיות - קובץ המקור אינו כולל כאלה, ואסור
+  // להוסיף שאלות מזויפות. מטרתו זהה: לסמן מענה שכדאי לבדוק, בלי לחסום.
   attentionCheckFailed Boolean @default(false)
+
+  // שפת המענה שבה מילא/ה התלמיד/ה את השאלון (he/ar) - קובעת גם את שפת ברירת
+  // המחדל להצגת התוצאה
+  language String @default("he")
+
+  // פסקת תובנה אישית שנוצרה ע"י Claude, מותאמת לתשובות הספציפיות של האדם הזה
+  // (בניגוד לטקסט הקבוע לפי קוד הולנד ב-combinations.json). null אם עדיין לא
+  // נוצרה או שהיצירה נכשלה - זו תוספת, לא תלות חובה.
+  aiSummary String?
 
   createdAt DateTime @default(now())
 
@@ -90,8 +108,8 @@ model Answer {
   resultId String
   result   QuizResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
 
-  questionId String
-  value      Int // 1-4
+  questionId   String
+  selectedKey  String // מפתח האפשרות שנבחרה (A-F)
 
   @@unique([resultId, questionId])
 }
