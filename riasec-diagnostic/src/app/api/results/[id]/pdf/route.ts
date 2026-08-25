@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { isTeacherAuthed } from "@/lib/teacherAuth";
-import { isResultPaid } from "@/lib/payments/service";
 import { renderResultPdf } from "@/lib/pdf";
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
@@ -11,10 +9,6 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   });
   if (!result) {
     return NextResponse.json({ error: "התוצאה לא נמצאה" }, { status: 404 });
-  }
-
-  if (!isTeacherAuthed() && !(await isResultPaid(params.id))) {
-    return NextResponse.json({ error: "יש להשלים תשלום כדי להוריד את הקובץ" }, { status: 402 });
   }
 
   let pdf: Buffer;

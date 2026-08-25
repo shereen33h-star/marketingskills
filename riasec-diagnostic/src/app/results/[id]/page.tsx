@@ -1,9 +1,8 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import ResultView from "@/components/ResultView";
 import { RiasecKey } from "@/lib/riasec";
 import { isTeacherAuthed } from "@/lib/teacherAuth";
-import { isResultPaid } from "@/lib/payments/service";
 
 export default async function ResultsPage({
   params,
@@ -23,9 +22,6 @@ export default async function ResultsPage({
   }
 
   const teacherView = isTeacherAuthed();
-  if (!teacherView && !(await isResultPaid(params.id))) {
-    redirect(`/pay/${params.id}`);
-  }
 
   const percent: Record<RiasecKey, number> = {
     R: result.percentR,
