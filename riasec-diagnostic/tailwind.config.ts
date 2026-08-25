@@ -1,25 +1,22 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        heebo: ["var(--font-heebo)", "sans-serif"],
+        sans: ["var(--font-heebo)", "Heebo", "Arial", "sans-serif"],
       },
       colors: {
-        riasec: {
-          R: "#2563eb", // Realistic - blue
-          I: "#7c3aed", // Investigative - purple
-          A: "#db2777", // Artistic - pink
-          S: "#16a34a", // Social - green
-          E: "#ea580c", // Enterprising - orange
-          C: "#0891b2", // Conventional - teal
-        },
+        r: { DEFAULT: "#e8734a", soft: "#fdece3" }, // Realistic
+        i: { DEFAULT: "#3b82c4", soft: "#e6f1fb" }, // Investigative
+        a: { DEFAULT: "#a855c8", soft: "#f5eafb" }, // Artistic
+        s: { DEFAULT: "#3fa06e", soft: "#e6f7ee" }, // Social
+        e: { DEFAULT: "#e0a72c", soft: "#fdf3dc" }, // Enterprising
+        c: { DEFAULT: "#4b6a8a", soft: "#e9eef4" }, // Conventional
         brand: {
-          ink: "#1a2b48",
-          cream: "#fef9ef",
-          paper: "#fffaf2",
+          bg: "#fbf7f0",
+          ink: "#26313f",
         },
       },
       borderRadius: {

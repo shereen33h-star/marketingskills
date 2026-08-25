@@ -1,4 +1,4 @@
-// מודל הנתונים לאפליקציית האבחון המקצועי-אקדמי (RIASEC / קודי הולנד)
+// מודל הנתונים של אפליקציית האבחון המקצועי-אקדמי (RIASEC)
 // SQLite מקומי - מספיק לשימוש בית ספרי, בלי צורך בשרת חיצוני.
 
 generator client {
@@ -10,67 +10,60 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// שש קטגוריות תחומי העניין של מודל הולנד: R / I / A / S / E / C
-// (SQLite לא תומך ב-enum ברמת ה-DB, אז הערך הוא String ומאומת בקוד האפליקציה -
-// ראו lib/riasec.ts שיתווסף בשלב 4, מנוע הניקוד)
+// הערה: SQLite אינו תומך ב-enum ברמת ה-DB, לכן category מיוצג כ-String
+// עם הערכים "R"/"I"/"A"/"S"/"E"/"C" בלבד (או null לשאלות בקרה) - התיקוף
+// האמיתי נעשה באפליקציה, מול lib/categories.ts ו-data/questions.json.
 
-// שאלה בבנק השאלות (60 שאלות: 10 לכל קטגוריה, כולל שאלות בקרת-תשומת-לב)
-// בפועל בנק השאלות חי בקובץ data/questions.json הקריא לעריכה;
-// הטבלה הזו משמשת כעותק תפעולי-DB (לצורך שמירת תשובות, אנליטיקה עתידית ועריכה דרך פאנל המורה).
+// שאלה בבנק השאלות. תוכן השאלות עצמו חי ב-data/questions.json (קריא וקל לעריכה),
+// והטבלה הזו נטענת ממנו (seed) כדי שתשובות התלמידים יישמרו מקושרות לפריט מדויק.
 model Question {
   id               Int      @id @default(autoincrement())
-  category         String   // אחד מ: "R" | "I" | "A" | "S" | "E" | "C"
+  code             String   @unique // מזהה יציב מה-JSON, לדוגמה "R01"
+  category         String?  // "R"|"I"|"A"|"S"|"E"|"C", null עבור שאלות בקרת-תשומת-לב
   text             String
   isAttentionCheck Boolean  @default(false)
-  // לאיזו תשובה "נכונה" מצופה שאלת בקרת-תשומת-לב (1-4), null לשאלות רגילות
-  attentionCorrectValue Int?
-  // מיקום התצוגה בשאלון המעורבב (לא מקובץ לפי קטגוריה)
-  displayOrder     Int
-  active           Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
+  // עבור שאלת בקרת-תשומת-לב: הערך שנחשב "תשובה נכונה" (1-4), null לשאלות רגילות
+  attentionExpected Int?
+  order            Int      // סדר הצגה מעורבב (לא מקובץ לפי קטגוריה)
   answers          Answer[]
 
   @@index([category])
-  @@index([displayOrder])
 }
 
-// תלמיד/ה שמילאו את השאלון
+// תלמיד/ה שממלא/ת את השאלון. נאסף מינימום מידע אישי (שם + כיתה) בהתאם
+// לעקרון צמצום איסוף מידע על קטינים.
 model Student {
-  id         String   @id @default(cuid())
-  fullName   String
-  className  String   // כיתה, למשל "י1" או "מכינה-ב"
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  fullName  String
+  className String
+  createdAt DateTime @default(now())
+  answers   Answer[]
+  results   Result[]
 
-  answers    Answer[]
-  results    Result[]
-
-  // מונע מענה כפול באותו שם באותה כיתה (בדיקה נוספת גם בשכבת האפליקציה עם הודעת שגיאה בעברית)
-  @@unique([fullName, className])
+  // מונע כניסה כפולה לגמרי אקראית של אותו שם באותה כיתה תוך זמן קצר;
+  // האכיפה בפועל (הודעת "כבר ענית") נעשית בשכבת ה-API, ראו lib/duplicateGuard.
+  @@index([fullName, className])
 }
 
-// תשובת תלמיד/ה לשאלה בודדת (ניקוד 1-4)
+// תשובה בודדת של תלמיד/ה לשאלה בודדת.
 model Answer {
   id         String   @id @default(cuid())
   studentId  String
   student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   questionId Int
   question   Question @relation(fields: [questionId], references: [id])
-  value      Int      // 1 = "כלל לא מעניין אותי" ... 4 = "מאוד מעניין אותי"
+  value      Int      // 1-4 בסולם התשובות
   createdAt  DateTime @default(now())
 
   @@unique([studentId, questionId])
-  @@index([studentId])
 }
 
-// תוצאת אבחון מסכמת לתלמיד/ה (מחושבת פעם אחת בסיום השאלון)
+// תוצאת אבחון מחושבת עבור ניסיון מילוי אחד.
 model Result {
-  id                 String   @id @default(cuid())
-  studentId          String
-  student            Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-  // ציון גולמי לכל קטגוריה (טווח 10-40)
   scoreR Int
   scoreI Int
   scoreA Int
@@ -78,7 +71,6 @@ model Result {
   scoreE Int
   scoreC Int
 
-  // נרמול לאחוזים (0-100) לכל קטגוריה - לתצוגה בגרף הרדאר
   percentR Float
   percentI Float
   percentA Float
@@ -86,14 +78,11 @@ model Result {
   percentE Float
   percentC Float
 
-  // קוד הולנד: שלוש הקטגוריות המובילות, למשל "IAS"
-  hollandCode        String
+  hollandCode      String  // שלוש האותיות המובילות, למשל "IAS"
+  hasTie           Boolean @default(false) // האם היה שוויון בין קטגוריות בקביעת הקוד
+  attentionFlag    Boolean @default(false) // דגל למורה: ייתכן שנדרש מענה חוזר
 
-  // דגל למורה: תלמיד/ה נכשל/ה בשאלת בקרת-תשומת-לב אחת או יותר (לא חוסם, רק מסמן)
-  hasAttentionFlag   Boolean  @default(false)
-
-  createdAt          DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@index([studentId])
-  @@index([hollandCode])
 }

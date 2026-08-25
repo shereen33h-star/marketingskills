@@ -9,8 +9,9 @@ const heebo = Heebo({
 });
 
 export const metadata: Metadata = {
-  title: "אבחון מקצועי-אקדמי | RIASEC",
-  description: "כלי לחקר עצמי של תחומי עניין תעסוקתיים ואקדמיים, מבוסס על מודל הולנד (RIASEC).",
+  title: "מצפן קריירה | אבחון תחומי עניין מקצועי-אקדמי",
+  description:
+    "שאלון אבחון תחומי עניין תעסוקתיים/אקדמיים לתלמידי תיכון ומכינה, מבוסס מודל RIASEC (קודי הולנד).",
 };
 
 export default function RootLayout({
@@ -20,7 +21,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="he" dir="rtl" className={heebo.variable}>
-      <body className="font-heebo min-h-screen antialiased">{children}</body>
+      <body className="font-sans antialiased min-h-screen">{children}</body>
     </html>
   );
 }
