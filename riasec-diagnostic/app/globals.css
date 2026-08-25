@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fbf7f0;
+  color: #26313f;
+}
+
+/* פס התקדמות בשאלון */
+.progress-track {
+  background: #e9e2d4;
+}
+
+/* מיקוד מקלדת ברור לנגישות */
+:focus-visible {
+  outline: 3px solid #3b82c4;
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
+
+/* אנימציות עדינות לדף הבית המשעשע */
+@keyframes float-tile {
+  0%, 100% { transform: translateY(0) rotate(var(--tile-rot, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--tile-rot, 0deg)); }
+}
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(12px, -14px) scale(1.06); }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.8) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.float-tile {
+  animation: float-tile 3.6s ease-in-out infinite;
+}
+.blob-drift {
+  animation: blob-drift 9s ease-in-out infinite;
+}
+.pop-in {
+  animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}

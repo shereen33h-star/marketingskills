@@ -1,0 +1,506 @@
+[
+  {
+    "code": "R01",
+    "category": "R",
+    "text": "עד כמה היית נהנה/ת לתקן אופניים או קורקינט חשמלי שהתקלקל?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 1
+  },
+  {
+    "code": "I01",
+    "category": "I",
+    "text": "עד כמה מתאים לך לתכנת או לפתור בעיה טכנית מורכבת במחשב?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 2
+  },
+  {
+    "code": "A01",
+    "category": "A",
+    "text": "עד כמה היית נהנה/ת לצלם או לערוך תמונות/סרטון כדי שייראו ייחודיים ומעניינים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 3
+  },
+  {
+    "code": "S01",
+    "category": "S",
+    "text": "עד כמה מעניין אותך להדריך קבוצת ילדים קטנים בפעילות או בטיול?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 4
+  },
+  {
+    "code": "E01",
+    "category": "E",
+    "text": "עד כמה היית נהנה/ת לגייס חברים לפרויקט ולדחוף אותו קדימה עד הסוף?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 5
+  },
+  {
+    "code": "C01",
+    "category": "C",
+    "text": "עד כמה מעניין אותך לתכנן לוח זמנים מפורט לטיול או לפרויקט, עם כל הפרטים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 6
+  },
+  {
+    "code": "R02",
+    "category": "R",
+    "text": "עד כמה מעניין אותך להפעיל ולתחזק ציוד טכני, כמו רחפן או מערכת הגברה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 7
+  },
+  {
+    "code": "I02",
+    "category": "I",
+    "text": "עד כמה היית נהנה/ת לחקור למה תופעה מסוימת קורית, גם אם אף אחד לא ביקש ממך?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 8
+  },
+  {
+    "code": "A02",
+    "category": "A",
+    "text": "עד כמה מתאים לך לעצב לוגו, בגד או מוצר שאף אחד עוד לא חשב עליו?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 9
+  },
+  {
+    "code": "S02",
+    "category": "S",
+    "text": "עד כמה היית נהנה/ת לעבוד כמדריך/ה בקייטנה או בתנועת נוער?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 10
+  },
+  {
+    "code": "E02",
+    "category": "E",
+    "text": "עד כמה מעניין אותך לשכנע אנשים לתמוך ברעיון שאת/ה מאמין/ה בו?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 11
+  },
+  {
+    "code": "C02",
+    "category": "C",
+    "text": "עד כמה היית נהנה/ת להזין ולעבד נתונים במערכת ממוחשבת בצורה מסודרת ומדויקת?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 12
+  },
+  {
+    "code": "R03",
+    "category": "R",
+    "text": "עד כמה היית נהנה/ת מהדרכת קבוצה בפעילות ספורט או הישרדות בשטח?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 13
+  },
+  {
+    "code": "I03",
+    "category": "I",
+    "text": "עד כמה מתאים לך לערוך ניסוי מדעי ולבדוק השערה בעצמך, שלב אחר שלב?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 14
+  },
+  {
+    "code": "A03",
+    "category": "A",
+    "text": "עד כמה היית נהנה/ת לעצב פוסטר או סרטון קצר לאירוע בבית הספר?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 15
+  },
+  {
+    "code": "AC1",
+    "text": "שאלת בקרת-איכות (לא קשורה לתוכן): אנא בחר/י כאן באפשרות \"מאוד מעניין אותי\", כדי שנדע שאת/ה קורא/ת כל שאלה בעיון.",
+    "attentionExpected": 4,
+    "category": null,
+    "isAttentionCheck": true,
+    "order": 16
+  },
+  {
+    "code": "S03",
+    "category": "S",
+    "text": "עד כמה מתאים לך לעבוד בצוות ולוודא שכולם מרגישים שותפים ונשמעים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 17
+  },
+  {
+    "code": "E03",
+    "category": "E",
+    "text": "עד כמה היית נהנה/ת להציג רעיון עסקי מול קהל ולנסות \"למכור\" אותו?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 18
+  },
+  {
+    "code": "C03",
+    "category": "C",
+    "text": "עד כמה מעניין אותך לעקוב אחרי תקציב אישי ולוודא שהכול מאוזן עד השקל?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 19
+  },
+  {
+    "code": "R04",
+    "category": "R",
+    "text": "עד כמה מתאים לך תפקיד שדורש להיות תמיד בתנועה ולעבוד עם הידיים, ולא לשבת מול מסך כל היום?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 20
+  },
+  {
+    "code": "I04",
+    "category": "I",
+    "text": "עד כמה היית נהנה/ת לעבוד לבד על פרויקט מחקר, בלי שמישהו מנחה אותך צעד אחר צעד?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 21
+  },
+  {
+    "code": "A04",
+    "category": "A",
+    "text": "עד כמה מתאים לך לעבוד בפרויקט שאין לו הוראות ברורות, ואת/ה יכול/ה לעצב אותו כרצונך?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 22
+  },
+  {
+    "code": "S04",
+    "category": "S",
+    "text": "עד כמה היית נהנה/ת להסביר לחבר/ה חומר לימוד שהוא/היא לא הבין/ה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 23
+  },
+  {
+    "code": "E04",
+    "category": "E",
+    "text": "עד כמה מתאים לך לארגן ולתפעל אירוע גדול, כמו מסיבת סיום או כנס תלמידים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 24
+  },
+  {
+    "code": "C04",
+    "category": "C",
+    "text": "עד כמה היית נהנה/ת לבדוק ולתקן שגיאות בטקסט או בטבלת נתונים עד שהכול מדויק?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 25
+  },
+  {
+    "code": "R05",
+    "category": "R",
+    "text": "עד כמה היית נהנה/ת מהרכבת רהיט בעצמך לפי הוראות?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 26
+  },
+  {
+    "code": "I05",
+    "category": "I",
+    "text": "עד כמה מעניין אותך לחקור נושא כמו חלל, גוף האדם או בינה מלאכותית לעומק, מעבר לחומר הלימוד?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 27
+  },
+  {
+    "code": "A05",
+    "category": "A",
+    "text": "עד כמה היית נהנה/ת להשתתף בהצגה, בריקוד או בהופעה מול קהל?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 28
+  },
+  {
+    "code": "S05",
+    "category": "S",
+    "text": "עד כמה מתאים לך לארגן פעילות חברתית או התנדבותית לכיתה או לקהילה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 29
+  },
+  {
+    "code": "E05",
+    "category": "E",
+    "text": "עד כמה היית נהנה/ת להוביל צוות בפרויקט בית ספרי ולחלק תפקידים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 30
+  },
+  {
+    "code": "C05",
+    "category": "C",
+    "text": "עד כמה מתאים לך תפקיד עם שגרה קבועה וברורה, ולא הפתעות כל יום?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 31
+  },
+  {
+    "code": "R06",
+    "category": "R",
+    "text": "עד כמה מתאים לך לפרק מכשיר אלקטרוני כדי להבין איך הוא עובד ולתקן אותו?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 32
+  },
+  {
+    "code": "I06",
+    "category": "I",
+    "text": "עד כמה היית נהנה/ת לפתור חידת לוגיקה או תעלומה מסובכת במשך שעה שלמה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 33
+  },
+  {
+    "code": "AC2",
+    "text": "שאלת בקרה נוספת: אנא בחר/י כאן באפשרות \"כלל לא מעניין אותי\", ללא קשר לתוכן השאלה.",
+    "attentionExpected": 1,
+    "category": null,
+    "isAttentionCheck": true,
+    "order": 34
+  },
+  {
+    "code": "A06",
+    "category": "A",
+    "text": "עד כמה מעניין אותך לשלב צבעים, סגנונות או רעיונות בדרך לא שגרתית ביצירה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 35
+  },
+  {
+    "code": "S06",
+    "category": "S",
+    "text": "עד כמה היית נהנה/ת לגייס תרומות או מתנדבים למטרה שאכפת לך ממנה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 36
+  },
+  {
+    "code": "E06",
+    "category": "E",
+    "text": "עד כמה מתאים לך לנהל משא ומתן, למשל על מחיר או על תנאים בעסקה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 37
+  },
+  {
+    "code": "C06",
+    "category": "C",
+    "text": "עד כמה היית נהנה/ת לארגן טבלת אקסל מסודרת עם כל ההוצאות וההכנסות של אירוע?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 38
+  },
+  {
+    "code": "R07",
+    "category": "R",
+    "text": "עד כמה היית נהנה/ת מבניית תפאורה או מתקן לאירוע בית ספרי (עם פטיש, מסור, מקדחה)?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 39
+  },
+  {
+    "code": "I07",
+    "category": "I",
+    "text": "עד כמה מעניין אותך להבין איך מגפה מתפשטת, או איך שינוי אקלים משפיע על הסביבה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 40
+  },
+  {
+    "code": "A07",
+    "category": "A",
+    "text": "עד כמה היית נהנה/ת לנגן, לשיר או להלחין מוזיקה משלך?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 41
+  },
+  {
+    "code": "S07",
+    "category": "S",
+    "text": "עד כמה מעניין אותך ללמד מישהו מיומנות חדשה, כמו בישול, ספורט או שפה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 42
+  },
+  {
+    "code": "E07",
+    "category": "E",
+    "text": "עד כמה היית נהנה/ת מתחרות - בספורט, בדיבייט או בתחרות יזמות?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 43
+  },
+  {
+    "code": "C07",
+    "category": "C",
+    "text": "עד כמה מתאים לך לעבוד לפי נהלים ברורים, שלב אחר שלב, בלי הפתעות?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 44
+  },
+  {
+    "code": "R08",
+    "category": "R",
+    "text": "עד כמה מתאים לך לעבוד עם כלי עבודה וחומרים (עץ, מתכת, פלסטיק) כדי לבנות משהו בעצמך?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 45
+  },
+  {
+    "code": "I08",
+    "category": "I",
+    "text": "עד כמה היית נהנה/ת להשוות בין כמה הסברים אפשריים לתופעה ולהחליט מי הכי הגיוני?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 46
+  },
+  {
+    "code": "A08",
+    "category": "A",
+    "text": "עד כמה מעניין אותך לעצב חלל - חדר, במה או תערוכה - כדי שיהיה יפה ומיוחד?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 47
+  },
+  {
+    "code": "S08",
+    "category": "S",
+    "text": "עד כמה היית נהנה/ת להקשיב לחבר/ה שעובר/ת תקופה קשה ולעזור לו/לה להרגיש טוב יותר?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 48
+  },
+  {
+    "code": "E08",
+    "category": "E",
+    "text": "עד כמה מעניין אותך לקחת על עצמך סיכון כדי להשיג הזדמנות גדולה יותר?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 49
+  },
+  {
+    "code": "C08",
+    "category": "C",
+    "text": "עד כמה היית נהנה/ת לנהל את קופת הכיתה או את המלאי של מועדון בית ספרי?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 50
+  },
+  {
+    "code": "R09",
+    "category": "R",
+    "text": "עד כמה היית נהנה/ת לבלות יום שלם בעבודה בחוץ - בגינון, בבנייה או בטיול מודרך?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 51
+  },
+  {
+    "code": "AC3",
+    "text": "שאלת בקרה אחרונה: אנא בחר/י כאן באפשרות \"לא כל כך\", כדי לוודא שהמענה שלך אמין.",
+    "attentionExpected": 3,
+    "category": null,
+    "isAttentionCheck": true,
+    "order": 52
+  },
+  {
+    "code": "I09",
+    "category": "I",
+    "text": "עד כמה מעניין אותך לנתח נתוני ספורט (סטטיסטיקות שחקנים, תוצאות) כדי להבין דפוסים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 53
+  },
+  {
+    "code": "A09",
+    "category": "A",
+    "text": "עד כמה היית נהנה/ת לכתוב פוסט או בלוג אישי בסגנון שלך, בלי תבנית קבועה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 54
+  },
+  {
+    "code": "S09",
+    "category": "S",
+    "text": "עד כמה מעניין אותך להצטרף לוועד תלמידים כדי לייצג ולעזור לאחרים?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 55
+  },
+  {
+    "code": "E09",
+    "category": "E",
+    "text": "עד כמה היית נהנה/ת להקים עסק קטן משלך - למשל למכור מוצר או שירות?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 56
+  },
+  {
+    "code": "C09",
+    "category": "C",
+    "text": "עד כמה מעניין אותך לוודא שכל טופס, דוח או מסמך מלא בצורה נכונה ומדויקת לפני שמגישים אותו?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 57
+  },
+  {
+    "code": "R10",
+    "category": "R",
+    "text": "עד כמה מעניין אותך לעבוד עם בעלי חיים - להאכיל, לאלף או לטפל בהם?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 58
+  },
+  {
+    "code": "I10",
+    "category": "I",
+    "text": "עד כמה היית נהנה/ת לקרוא מאמר מדעי או לצפות בסרטון שמסביר איך משהו עובד לעומק?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 59
+  },
+  {
+    "code": "A10",
+    "category": "A",
+    "text": "עד כמה מעניין אותך לכתוב סיפור, שיר או תסריט מהדמיון שלך?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 60
+  },
+  {
+    "code": "S10",
+    "category": "S",
+    "text": "עד כמה היית נהנה/ת לעזור לקשיש/ה או לילד/ה עם צרכים מיוחדים בפעילות יומיומית?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 61
+  },
+  {
+    "code": "E10",
+    "category": "E",
+    "text": "עד כמה מעניין אותך לקחת אחריות על החלטות שמשפיעות על קבוצה שלמה?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 62
+  },
+  {
+    "code": "C10",
+    "category": "C",
+    "text": "עד כמה היית נהנה/ת לסדר ולתייק מסמכים כדי שיהיה קל למצוא כל דבר?",
+    "isAttentionCheck": false,
+    "attentionExpected": null,
+    "order": 63
+  }
+]

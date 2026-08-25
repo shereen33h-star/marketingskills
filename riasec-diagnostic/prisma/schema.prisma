@@ -1,0 +1,88 @@
+// מודל הנתונים של אפליקציית האבחון המקצועי-אקדמי (RIASEC)
+// SQLite מקומי - מספיק לשימוש בית ספרי, בלי צורך בשרת חיצוני.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// הערה: SQLite אינו תומך ב-enum ברמת ה-DB, לכן category מיוצג כ-String
+// עם הערכים "R"/"I"/"A"/"S"/"E"/"C" בלבד (או null לשאלות בקרה) - התיקוף
+// האמיתי נעשה באפליקציה, מול lib/categories.ts ו-data/questions.json.
+
+// שאלה בבנק השאלות. תוכן השאלות עצמו חי ב-data/questions.json (קריא וקל לעריכה),
+// והטבלה הזו נטענת ממנו (seed) כדי שתשובות התלמידים יישמרו מקושרות לפריט מדויק.
+model Question {
+  id               Int      @id @default(autoincrement())
+  code             String   @unique // מזהה יציב מה-JSON, לדוגמה "R01"
+  category         String?  // "R"|"I"|"A"|"S"|"E"|"C", null עבור שאלות בקרת-תשומת-לב
+  text             String
+  isAttentionCheck Boolean  @default(false)
+  // עבור שאלת בקרת-תשומת-לב: הערך שנחשב "תשובה נכונה" (1-4), null לשאלות רגילות
+  attentionExpected Int?
+  order            Int      // סדר הצגה מעורבב (לא מקובץ לפי קטגוריה)
+  answers          Answer[]
+
+  @@index([category])
+}
+
+// תלמיד/ה שממלא/ת את השאלון. נאסף מינימום מידע אישי (שם + כיתה) בהתאם
+// לעקרון צמצום איסוף מידע על קטינים.
+model Student {
+  id        String   @id @default(cuid())
+  fullName  String
+  className String
+  createdAt DateTime @default(now())
+  answers   Answer[]
+  results   Result[]
+
+  // מונע כניסה כפולה לגמרי אקראית של אותו שם באותה כיתה תוך זמן קצר;
+  // האכיפה בפועל (הודעת "כבר ענית") נעשית בשכבת ה-API, ראו lib/duplicateGuard.
+  @@index([fullName, className])
+}
+
+// תשובה בודדת של תלמיד/ה לשאלה בודדת.
+model Answer {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id])
+  value      Int      // 1-4 בסולם התשובות
+  createdAt  DateTime @default(now())
+
+  @@unique([studentId, questionId])
+}
+
+// תוצאת אבחון מחושבת עבור ניסיון מילוי אחד.
+model Result {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  scoreR Int
+  scoreI Int
+  scoreA Int
+  scoreS Int
+  scoreE Int
+  scoreC Int
+
+  percentR Float
+  percentI Float
+  percentA Float
+  percentS Float
+  percentE Float
+  percentC Float
+
+  hollandCode      String  // שלוש האותיות המובילות, למשל "IAS"
+  hasTie           Boolean @default(false) // האם היה שוויון בין קטגוריות בקביעת הקוד
+  attentionFlag    Boolean @default(false) // דגל למורה: ייתכן שנדרש מענה חוזר
+
+  createdAt DateTime @default(now())
+
+  @@index([studentId])
+}
